@@ -39,3 +39,8 @@ services:
 networks:
   ha-network:
     driver: bridge
+```
+Una vez creado el archivo, levantamos el contenedor con el comando:
+```
+docker compose up -d
+```
