@@ -44,3 +44,21 @@ Una vez creado el archivo, levantamos el contenedor con el comando:
 ```
 docker compose up -d
 ```
+
+# Intento de creación de túnel con Cloudflared (Fallido)
+
+Probamos en primer lugar con **Cloudflared** como opción para exponer Home Assistant a internet. Descargamos el binario desde la documentación oficial y ejecutamos el comando de login. En paralelo nos creamos una cuenta en DuckDNS y registramos el dominio `g2-alexa.duckdns.org`. Con ese dominio intentamos configurarlo en Cloudflare, pero descubrimos que no era posible ya que Cloudflare necesita ser el dueño directo del dominio y DuckDNS no permite transferirlo.  
+
+A pesar de eso seguimos probando. Ejecutamos el comando para crear un túnel directo hacia Home Assistant y logramos obtener una URL efímera de acceso. Luego utilizamos el comando de creación de túnel con nombre propio y se generaron las credenciales, que quedaron guardadas en el directorio de usuario de Windows. Esos archivos los movimos a la carpeta de configuración de Cloudflare y agregamos un `config.yml`. Allí se configuró el `credentials-file`, que depende de cómo se monta la carpeta en el contenedor Docker. Con todo esto levantamos el contenedor de Cloudflared y revisamos los logs para validar el estado del túnel.  
+
+Como Cloudflared no ofrece consola para hacer pruebas, creamos un contenedor de debug dentro de la misma red de Docker. De esa manera pudimos comprobar que el contenedor de Home Assistant respondía al ping interno. Sin embargo, el túnel seguía sin funcionar correctamente desde afuera. Probamos cambiar la configuración para usar un comando más simple (`tunnel --url http://homeassistant:8123`) que genera una URL aleatoria en cada inicio. Si bien los logs mostraban esa URL, el acceso externo continuaba sin funcionar. Finalmente descartamos esta solución, ya que no logramos hacerlo funcionar con Cloudflared.  
+
+---
+
+## Creación del túnel con Ngrok
+
+Al no obtener resultados con Cloudflared, optamos por probar con **Ngrok**. Nos creamos una cuenta, copiamos el `AUTH token` desde el panel de usuario y lo configuramos en un archivo `ngrok.yml`. Después levantamos el contenedor con Docker y accedimos a la interfaz de Ngrok en `http://localhost:4040/`.  
+
+Con esta solución finalmente logramos establecer un túnel funcional hacia Home Assistant.  
+
+---
