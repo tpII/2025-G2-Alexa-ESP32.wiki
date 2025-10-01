@@ -58,7 +58,23 @@ Como Cloudflared no ofrece consola para hacer pruebas, creamos un contenedor de 
 ## Creación del túnel con Ngrok
 
 Al no obtener resultados con Cloudflared, optamos por probar con **Ngrok**. Nos creamos una cuenta, copiamos el `AUTH token` desde el panel de usuario y lo configuramos en un archivo `ngrok.yml`. Después levantamos el contenedor con Docker y accedimos a la interfaz de Ngrok en `http://localhost:4040/`.  
+´´´yaml
+ngrok:
+    container_name: ngrok
+    image: ngrok/ngrok:latest
+    restart: unless-stopped
+    command: start --all --config /etc/ngrok/ngrok.yml --log stdout
+    volumes:
+      - ./ngrok/ngrok.yml:/etc/ngrok/ngrok.yml
+    networks:
+      - ha-network
+    depends_on:
+      - homeassistant
+    ports:
+      - "4040:4040"  # Dashboard web de ngrok
+´´´
 
 Con esta solución finalmente logramos establecer un túnel funcional hacia Home Assistant.  
 
 ---
+
