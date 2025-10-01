@@ -78,3 +78,16 @@ Con esta solución finalmente logramos establecer un túnel funcional hacia Home
 
 ---
 
+## Levantar el servicio ESPHome
+
+### Intento local (fallido)
+
+Intentamos instalar ESPHome directamente en la computadora (`pip install esphome`) pero no funcionó por problemas de dependencias y configuración, por lo que descartamos el intento local.
+
+### Intento con Docker (exitoso)
+
+Para evitar dependencias levantamos ESPHome en Docker. Creamos una carpeta `espHome` con un `docker-compose.yml` y un `esp.yaml`, y ejecutamos `docker compose up -d` (tener Docker Desktop abierto en Windows). Accedimos a la interfaz en `http://localhost:6052/`.
+
+Hubo un obstáculo con la comunicación serie: la línea `devices: - "/dev/ttyUSB0:/dev/ttyUSB0"` no resultó fiable en todos los casos. La solución fue usar **web.esphome.io → "Prepare for the first use"** para cargar una versión mínima en el ESP32 y configurar las credenciales Wi-Fi; así las actualizaciones posteriores se hicieron por Wi-Fi sin necesitar el puerto serie. Tras esa preparación inicial eliminamos la línea `devices:` del `docker-compose` y utilizamos la opción *wirelessly* desde la interfaz web para enviar la configuración.
+
+La compilación fue lenta y en un primer intento falló (usar `docker compose logs -f esphome` ayuda a seguir el proceso). Después de repetir el flujo con la preparación inicial, el ESP apareció con su IP en los logs. Con esa IP lo integramos en Home Assistant vía **Configuración → Integraciones → ESPHome** y añadimos el dispositivo. Finalmente creamos un perfil en la interfaz de ESPHome con el nombre que figuraba en los logs y guardamos su configuración en un archivo `.yaml` para futuras actualizaciones.
