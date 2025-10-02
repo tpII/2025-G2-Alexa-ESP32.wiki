@@ -84,10 +84,132 @@ Con esta solución finalmente logramos establecer un túnel funcional hacia Home
 
 Intentamos instalar ESPHome directamente en la computadora (`pip install esphome`) pero no funcionó por problemas de dependencias y configuración, por lo que descartamos el intento local.
 
+<img width="512" height="123" alt="unnamed" src="https://github.com/user-attachments/assets/561cb9eb-ebc7-4f79-8734-0ce70fc64632" />
+
+
 ### Intento con Docker (exitoso)
 
-Para evitar dependencias levantamos ESPHome en Docker. Creamos una carpeta `espHome` con un `docker-compose.yml` y un `esp.yaml`, y ejecutamos `docker compose up -d` (tener Docker Desktop abierto en Windows). Accedimos a la interfaz en `http://localhost:6052/`.
+Para evitar dependencias levantamos ESPHome en Docker. Creamos una carpeta `espHome` con un `docker-compose.yml` y un `esp.yaml`, y ejecutamos `docker compose up -d` (tener Docker Desktop abierto en Windows). 
+
+<img width="512" height="126" alt="unnamed" src="https://github.com/user-attachments/assets/3df72c2d-7b17-4d43-b581-0d6100db1d37" />
+
+
+Accedimos a la interfaz en `http://localhost:6052/`.
+
 
 Hubo un obstáculo con la comunicación serie: la línea `devices: - "/dev/ttyUSB0:/dev/ttyUSB0"` no resultó fiable en todos los casos. La solución fue usar **web.esphome.io → "Prepare for the first use"** para cargar una versión mínima en el ESP32 y configurar las credenciales Wi-Fi; así las actualizaciones posteriores se hicieron por Wi-Fi sin necesitar el puerto serie. Tras esa preparación inicial eliminamos la línea `devices:` del `docker-compose` y utilizamos la opción *wirelessly* desde la interfaz web para enviar la configuración.
 
 La compilación fue lenta y en un primer intento falló (usar `docker compose logs -f esphome` ayuda a seguir el proceso). Después de repetir el flujo con la preparación inicial, el ESP apareció con su IP en los logs. Con esa IP lo integramos en Home Assistant vía **Configuración → Integraciones → ESPHome** y añadimos el dispositivo. Finalmente creamos un perfil en la interfaz de ESPHome con el nombre que figuraba en los logs y guardamos su configuración en un archivo `.yaml` para futuras actualizaciones.
+
+
+# Creacion de Skill de prueba de Alexa 
+
+# Creación de una Skill de Alexa Smart Home vinculada con Home Assistant
+
+Se comenzó el proceso creando una **Alexa Smart Home Skill** desde la consola de desarrolladores de Amazon.  
+Se utilizó la misma cuenta de Amazon vinculada a los dispositivos Alexa y la aplicación móvil.  
+
+1. En la consola de Alexa Developer se seleccionó **Create Skill**, definiendo un nombre y el idioma por defecto.  
+2. Se eligió la opción **Smart Home** con la provisión manual y se generó el esqueleto de la Skill.  
+3. Se verificó que la versión de payload fuera **v3**, y se tomó nota del **Skill ID**.  
+
+---
+
+## Creación de la función Lambda en AWS
+
+El siguiente paso fue generar una **función Lambda en AWS**, que actúe como puente entre la Skill de Alexa y Home Assistant.
+
+- Se inició sesión en la consola de AWS (con opción al plan gratuito de 12 meses).  
+- Se creó un **IAM Role** con permisos de **AWSLambdaBasicExecutionRole**.  
+- Se definió un nombre de rol, por ejemplo: `AWSLambdaBasicExecutionRole-SmartHome`.  
+
+Luego se creó la función Lambda:
+
+1. Desde el apartado **Lambda** en la consola de AWS, se seleccionó **Author from scratch**, asignando nombre a la función.  
+2. Se eligió **Python 3.x** como runtime.  
+3. Se vinculó el rol IAM creado previamente.  
+4. Se agregó el disparador de tipo **Alexa Smart Home**, ingresando el **Skill ID**.  
+5. Se reemplazó el código de ejemplo en `lambda_function.py` por el disponible en el gist de referencia (modificado para soporte de modo proactivo).  
+6. Se configuraron **variables de entorno**, entre ellas:  
+
+   - (requerido) `BASE_URL = [URL de Home Assistant accesible desde Internet]`  
+   - (opcional) `NOT_VERIFY_SSL = True`  
+   - (opcional) `DEBUG = True`  
+   - (opcional, no recomendado) `LONG_LIVED_ACCESS_TOKEN = [token generado en Home Assistant]`  
+
+7. Se guardaron los cambios y se copió el **ARN de la función Lambda** para utilizarlo en la configuración posterior.  
+
+---
+
+## Pruebas de la función Lambda
+
+Para probar la integración se configuró Home Assistant editando el archivo `configuration.yaml` con lo mínimo necesario:
+
+(aca van las comillas)  
+alexa:  
+  smart_home:  
+(aca van las comillas)  
+YAML  
+
+Una vez reiniciado Home Assistant, en la consola de AWS Lambda se creó un evento de prueba con el siguiente JSON:
+
+(aca van las comillas)  
+{  
+  "directive": {  
+    "header": {  
+      "namespace": "Alexa.Discovery",  
+      "name": "Discover",  
+      "payloadVersion": "3",  
+      "messageId": "1bd5d003-31b9-476f-ad03-71d471922820"  
+    },  
+    "payload": {  
+      "scope": {  
+        "type": "BearerToken"  
+      }  
+    }  
+  }  
+}  
+(aca van las comillas)  
+JSON  
+
+Con esta prueba se validó la comunicación.  
+En caso de no configurar token o debug, la respuesta fue **INVALID_AUTHORIZATION_CREDENTIAL**.  
+Al establecer el `LONG_LIVED_ACCESS_TOKEN` y activar `DEBUG`, la prueba devolvió correctamente la lista de dispositivos. 🎉  
+
+---
+
+## Configuración del Endpoint en Alexa Developer
+
+En la consola de Alexa Developer se ingresó el **ARN de la función Lambda** en el apartado de **Smart Home service endpoint**.  
+
+---
+
+## Vinculación de cuentas (Account Linking)
+
+Para asegurar que solo solicitudes autenticadas tengan acceso a los dispositivos:  
+
+1. En Alexa Developer se accedió a **ACCOUNT LINKING**.  
+2. Se configuraron los URIs de autorización y token con la URL pública de Home Assistant:  
+   - `Authorization URI: https://[HOME_ASSISTANT_URL]/auth/authorize`  
+   - `Access Token URI: https://[HOME_ASSISTANT_URL]/auth/token`  
+3. Se utilizó un **certificado SSL válido** (ej. Let’s Encrypt).  
+4. Se definió el **Client ID** según región (ejemplo: `https://pitangui.amazon.com/` para US/BR).  
+5. Se estableció el **Client Secret** con un valor arbitrario.  
+6. Se seleccionó como esquema de autenticación **Credentials in request body**.  
+
+Se guardaron los cambios y quedó configurado el enlace.  
+
+---
+
+## Prueba final en la aplicación Alexa
+
+1. Desde la app Alexa: **Más → Skills & Games → Your Skills → Dev**.  
+2. Se seleccionó la skill creada y se habilitó.  
+3. Se completó el login en Home Assistant.  
+4. Alexa comenzó la **detección automática de dispositivos**. En caso contrario, se utilizó el comando **“Alexa, Discover Devices”**.  
+
+Finalmente, se logró el objetivo:  
+> “Alexa, turn on bedroom light” 🎉  
+
+---  
+
