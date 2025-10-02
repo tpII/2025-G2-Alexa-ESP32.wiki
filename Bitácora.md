@@ -102,9 +102,8 @@ Hubo un obstáculo con la comunicación serie: la línea `devices: - "/dev/ttyUS
 La compilación fue lenta y en un primer intento falló (usar `docker compose logs -f esphome` ayuda a seguir el proceso). Después de repetir el flujo con la preparación inicial, el ESP apareció con su IP en los logs. Con esa IP lo integramos en Home Assistant vía **Configuración → Integraciones → ESPHome** y añadimos el dispositivo. Finalmente creamos un perfil en la interfaz de ESPHome con el nombre que figuraba en los logs y guardamos su configuración en un archivo `.yaml` para futuras actualizaciones.
 
 
-# Creacion de Skill de prueba de Alexa 
+# Creacion de Skill de prueba de Alexa vinculada con Home Assistant
 
-# Creación de una Skill de Alexa Smart Home vinculada con Home Assistant
 
 Se comenzó el proceso creando una **Alexa Smart Home Skill** desde la consola de desarrolladores de Amazon.  
 Se utilizó la misma cuenta de Amazon vinculada a los dispositivos Alexa y la aplicación móvil.  
@@ -145,15 +144,14 @@ Luego se creó la función Lambda:
 
 Para probar la integración se configuró Home Assistant editando el archivo `configuration.yaml` con lo mínimo necesario:
 
-(aca van las comillas)  
+```yaml
 alexa:  
   smart_home:  
-(aca van las comillas)  
-YAML  
+``` 
 
 Una vez reiniciado Home Assistant, en la consola de AWS Lambda se creó un evento de prueba con el siguiente JSON:
 
-(aca van las comillas)  
+```json 
 {  
   "directive": {  
     "header": {  
@@ -169,8 +167,7 @@ Una vez reiniciado Home Assistant, en la consola de AWS Lambda se creó un event
     }  
   }  
 }  
-(aca van las comillas)  
-JSON  
+```
 
 Con esta prueba se validó la comunicación.  
 En caso de no configurar token o debug, la respuesta fue **INVALID_AUTHORIZATION_CREDENTIAL**.  
