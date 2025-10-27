@@ -210,3 +210,118 @@ Finalmente, se logró el objetivo:
 
 ---  
 
+---
+
+#Prueba adicion de ESP8266 27/10
+
+Se crea el docker que contiene Home Assistant de la forma vista anteriormente
+
+Creamos usuario: axel 
+
+A traves de la pagina ESPHome, conectamos la esp a mi red WIFI para poder actualizarla a traves de OTA desde el Home Assistant.
+Guardamos la IP de la ESP
+
+
+Agregamos al  contenedor la imagen de ESPHome, para poder actualizar firmware desde ahi, ya que no podemos integrar ESPHome como Add-On con está version de Home Assistant.
+
+```yaml
+services:
+  homeassistant:
+    container_name: homeassistant
+    image: ghcr.io/home-assistant/home-assistant:stable
+    restart: unless-stopped
+    privileged: true
+    environment:
+      - TZ=America/Argentina/Buenos_Aires
+    volumes:
+      - ./config:/config
+    networks:
+      - ha-network
+    ports:
+      - "8123:8123"
+
+
+  esphome:
+    container_name: esphome
+    image: ghcr.io/esphome/esphome:latest
+    restart: unless-stopped
+    environment:
+      - TZ=America/Argentina/Buenos_Aires
+    volumes:
+      - ./esphome:/config
+    networks:
+      - ha-network
+    ports:
+      - "6052:6052"
+
+
+networks:
+  ha-network:
+    driver: bridge
+```
+
+
+
+Dentro del contenedor ESPHome, creamos un dispositivo con un nombre X, elegimos el tipo de placa esp8266 y le damos a skip.
+ 
+cuando se cree el dispositivo le damos a edit para modificar el .yaml y seteamos la IP seteada a nuestra ESP8266 con use_adress
+```yaml
+esphome:
+  name: esp8266
+  friendly_name: esp8266
+
+
+esp8266:
+  board: esp01_1m
+
+
+# Enable logging
+logger:
+
+
+# Enable Home Assistant API
+api:
+  encryption:
+    key: "gm/QHtZeSA8Z3OT9eWhi3LohiDFXzwP2yxF0J2CT5HY="
+
+
+ota:
+  - platform: esphome
+    password: "5a2abd42297fa050436129548d5b6309"
+
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  use_address: "192.168.100.31"
+  # Enable fallback hotspot (captive portal) in case wifi connection fails
+  ap:
+    ssid: "Esp8266 Fallback Hotspot"
+    password: "3OS1knnHtequ"
+
+
+captive_portal:
+```
+
+finalmente con está configuracion, presionamos install-> wirelessly y se subira el codigo a nuestra ESP desde ESPHome.
+
+Finalmente probamos crear un tunel con ngrok. Nos creamos una cuenta y agregamos el servicio de ngrok al docker compose
+
+```yaml
+ngrok:
+    container_name: ngrok
+    image: ngrok/ngrok:latest
+    restart: unless-stopped
+    depends_on:
+      - homeassistant
+    networks:
+      - ha-network
+    environment:
+      - NGROK_AUTHTOKEN=
+    ports:
+      - "4040:4040"
+    command: http homeassistant:8123 --log=stdout --host-header=rewrite
+```
+vemos los logs con docker logs ngrok e ingresamos al url indicado, viendo que finalmente el tunel fue creado con exito.
+
+###Se logró integrar una esp8266mod de la misma manera que la ESP32 brindada por la catedra
