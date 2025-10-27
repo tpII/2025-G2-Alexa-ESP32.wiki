@@ -212,7 +212,7 @@ Finalmente, se logró el objetivo:
 
 ---
 
-#Prueba adicion de ESP8266 27/10
+# Prueba adicion de ESP8266 27/10
 
 Se crea el docker que contiene Home Assistant de la forma vista anteriormente
 
@@ -324,4 +324,4 @@ ngrok:
 ```
 vemos los logs con docker logs ngrok e ingresamos al url indicado, viendo que finalmente el tunel fue creado con exito.
 
-###Se logró integrar una esp8266mod de la misma manera que la ESP32 brindada por la catedra
+### Se logró integrar una esp8266mod de la misma manera que la ESP32 brindada por la catedra
