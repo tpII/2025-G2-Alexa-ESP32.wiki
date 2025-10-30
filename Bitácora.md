@@ -325,3 +325,6 @@ ngrok:
 vemos los logs con docker logs ngrok e ingresamos al url indicado, viendo que finalmente el tunel fue creado con exito.
 
 ### Se logró integrar una esp8266mod de la misma manera que la ESP32 brindada por la catedra
+
+# Prototipo
+Se compraron los componentes faltantes, capacitores, bornera, placa experimental, AMS1117 y resistencias. Sin embargo no conseguimos en AMS1117 con el modulo listo, sino que se consiguio solo el componente, por lo que tendremos que comprar ciertas resistencias especificas para conseguir la tension de salida deseada.
