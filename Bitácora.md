@@ -329,3 +329,7 @@ vemos los logs con docker logs ngrok e ingresamos al url indicado, viendo que fi
 # Prototipo
 Se compraron los componentes faltantes, capacitores, bornera, placa experimental, AMS1117 y resistencias. Sin embargo no conseguimos en AMS1117 con el modulo listo, sino que se consiguio solo el componente. Debido a este imprevisto, y luego de un nuevo proceso de investigacion sobre el funcionamiento del regular de tension, concluimos que tendremos que comprar ciertas resistencias especificas para conseguir la tension de salida deseada. A continuacion se muestra un diagrama de conexinos para lograr los 3.3V. R1= 240 ohm R2=390 ohm
 <img width="516" height="295" alt="image" src="https://github.com/user-attachments/assets/7c10e9df-a113-4870-9507-c5f955e82674" />
+
+Prototipo terminado!
+<img width="720" height="1280" alt="image" src="https://github.com/user-attachments/assets/86a4d1b2-f65f-43f9-abd8-5742e6a8e301" />
+
