@@ -331,5 +331,7 @@ Se compraron los componentes faltantes, capacitores, bornera, placa experimental
 <img width="516" height="295" alt="image" src="https://github.com/user-attachments/assets/7c10e9df-a113-4870-9507-c5f955e82674" />
 
 Prototipo terminado!
-<img width="720" height="1280" alt="image" src="https://github.com/user-attachments/assets/86a4d1b2-f65f-43f9-abd8-5742e6a8e301" />
+
+<img width="373" height="437" alt="image" src="https://github.com/user-attachments/assets/053528f8-c991-49d4-8267-109999c7eab8" />
+
 
