@@ -324,7 +324,7 @@ ngrok:
 ```
 vemos los logs con docker logs ngrok e ingresamos al url indicado, viendo que finalmente el tunel fue creado con exito.
 
-### Se logró integrar una esp8266mod de la misma manera que la ESP32 brindada por la catedra
+**Se logró integrar una esp8266mod de la misma manera que la ESP32 brindada por la catedra**
 
 # Prototipo
 Se compraron los componentes faltantes, capacitores, bornera, placa experimental, AMS1117 y resistencias. Sin embargo no conseguimos en AMS1117 con el modulo listo, sino que se consiguio solo el componente. Debido a este imprevisto, y luego de un nuevo proceso de investigacion sobre el funcionamiento del regular de tension, concluimos que tendremos que comprar ciertas resistencias especificas para conseguir la tension de salida deseada. A continuacion se muestra un diagrama de conexinos para lograr los 3.3V. R1= 240 ohm R2=390 ohm
@@ -333,5 +333,71 @@ Se compraron los componentes faltantes, capacitores, bornera, placa experimental
 Prototipo terminado!
 
 <img width="373" height="437" alt="image" src="https://github.com/user-attachments/assets/053528f8-c991-49d4-8267-109999c7eab8" />
+
+#Prueba MQTT
+
+Para utilizar MQTT, agregamos un contenedor que contenga MQTT:
+```yml
+ mqtt:
+    container_name: mqtt
+    image: eclipse-mosquitto:latest
+    restart: unless-stopped
+    networks:
+      - ha-network
+    ports:
+      - "1883:1883"
+      - "9001:9001"
+    volumes:
+      - ./mosquitto/config:/mosquitto/config
+      - ./mosquitto/data:/mosquitto/data
+      - ./mosquitto/log:/mosquitto/log
+```
+en la carpeta mosquitto/config agregamos el archivo mosquitto.conf y configuramos el puerto:
+listener 1883
+allow_anonymous true
+
+Nos dirigimos a home assistant y nos agregamos la integracion MQTT.
+Añadimos el broker MQTT el cual la IP es la IP de la red WiFi del host y el puerto 1883.
+Con esto nos conectamos exitosamente al broker en espera de los mensajes de la ESP.
+
+En la ESP agregamos:
+```yaml
+mqtt:
+  broker: !secret mqtt_broker_ip
+  port: !secret mqtt_port
+  topic_prefix: dht_mqtt
+  discovery: true
+  discovery_prefix: homeassistant
+```
+y en la parte de configuracion del dht agregamos los topicos:
+```yaml
+sensor:
+  - platform: dht
+    pin: D5          
+    model: DHT11
+    temperature:
+      name: "Temperatura DHT11"
+      id: dht_temp
+      accuracy_decimals: 1
+    humidity:
+      name: "Humedad DHT11"
+      id: dht_hum
+      accuracy_decimals: 1
+    update_interval: 10s
+```
+
+subimos el codigo a la ESP a traves de OTA (Wireless) y al iniciar la ESP observamos que en nuestra pantalla principal del HA se observan las medidas de temp y hum.
+
+<img width="1346" height="576" alt="image" src="https://github.com/user-attachments/assets/912e2964-a29e-4af4-a919-f65125ae0845" />
+
+
+Ejecutamos docker exec -it mqtt mosquitto_sub -h localhost -p 1883 -t "#" -v para ver los mensajes recibidos en el broker y observamos como efectivamente se reciben los mensajes de la ESP:
+ 
+<img width="773" height="150" alt="image" src="https://github.com/user-attachments/assets/25027c30-ae8c-4559-bed6-501c1051c2b6" />
+
+
+
+
+
 
 
