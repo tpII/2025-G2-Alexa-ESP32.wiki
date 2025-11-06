@@ -334,7 +334,7 @@ Prototipo terminado!
 
 <img width="373" height="437" alt="image" src="https://github.com/user-attachments/assets/053528f8-c991-49d4-8267-109999c7eab8" />
 
-#Prueba MQTT
+# Prueba MQTT
 
 Para utilizar MQTT, agregamos un contenedor que contenga MQTT:
 ```yml
